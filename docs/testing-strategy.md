@@ -33,6 +33,7 @@ python3 tests/tools/check-test-safety.py
 |---|---|---|---|
 | Protocol checks | JVM/CI | framing, malformed/truncated input, EOF, UTF-8 and payload bounds | Android or hardware behavior |
 | Build/lint and manifest checks | CI | production/scenario isolation, compile compatibility, static issues | compatibility with a future Google UI version |
+| [Virtual pair smoke](#virtual-pair-smoke-test) | Two Android 14 emulators | Bluetooth pairing and RFCOMM, fresh JPEG transfer, automatic reconnect and simulated Android call states | Rokid firmware behavior, native Gemini and call audio |
 | Isolated recognizer scenarios | Pixel with installed local model | synthetic PCM traverses the real on-device decoder; positive, nonvisual and negated phrases; no camera side effect | glasses microphone acoustics or simultaneous capture |
 | Concurrent microphone probe | Worn glasses + active Live | actual Bluetooth input route and nonsilenced recording configurations for both Gemini and companion | perceptual speech quality or cloud response quality |
 | Real handoff scenarios | Worn glasses + Pixel + account/network | new photos, UI handoff, actual Live controls, replacement/cancellation and reconnect | every firmware/account variant |
@@ -50,6 +51,43 @@ sequence and capture identity.
 
 CI compiles the Android targets and runs deterministic checks. It must not claim
 real Gemini/cloud/device tests ran on a generic emulator.
+
+## Virtual pair smoke test
+
+The repository defines two disposable Android Virtual Devices (AVDs) and runs
+the ordinary phone and glasses APKs on them. The emulator and Android image come
+from the official SDK. The runner exercises Settings pairing, the apps' actual
+Bluetooth RFCOMM connection, Camera2 capture, capture-ID matching, camera closure
+and automatic reconnect. It also verifies a simulated call rings, can be
+answered and returns Android Telecom to idle. The glasses launcher substitutes
+for the physical temple gesture during this test.
+
+On an Apple Silicon Mac, use JDK 17, Python 3.9 or newer, and an Android SDK with
+Command-line Tools (latest). Set `ANDROID_HOME` to that SDK, then install the
+required packages through `sdkmanager` and accept the applicable SDK terms.
+Allow disk space for the shared SDK image and two temporary AVD data directories.
+
+```sh
+"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
+  emulator platform-tools 'platforms;android-34' 'build-tools;34.0.0' \
+  'system-images;android-34;google_apis;arm64-v8a'
+./gradlew :phone-app:assembleProductionDebug :glasses-app:assembleDebug
+python3 tests/virtual_pair.py
+```
+
+The runner creates fresh AVDs, pre-grants app permissions on those AVDs, and
+uses local console ports 5574 and 5576. If those ports are occupied, choose
+another even starting port with `--console-port`. Each device command checks the
+name of the AVD created for that run. The report directory appears at startup
+and retains logs after the runner shuts down its emulators and removes their
+temporary data. An alternate SDK layout can supply `--sdk` and `--avdmanager`.
+Use `--phone-apk` and `--glasses-apk` to test a matched pair of ordinary APKs.
+
+This local smoke test uses a virtual camera and simulated call events. Keep the
+real-device gates for Rokid firmware, the temple gesture, worn camera behavior,
+audio routing and signed-in Gemini. The separate clean-install permission
+matrix covers the denial paths. [Android SDK terms](https://developer.android.com/studio/terms) ·
+[Emulated calls](https://developer.android.com/studio/run/emulator-console#telephony)
 
 ## Local speech fixtures
 
