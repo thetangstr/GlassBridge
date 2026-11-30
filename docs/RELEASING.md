@@ -35,7 +35,7 @@ Review the UX findings, current support matrix and remaining limitations before 
 
 ### Gemini v1 acceptance
 
-Before tagging `v1.0.0`, close reproducible failures in the advertised path,
+Before tagging `v1.0.0.0`, close reproducible failures in the advertised path,
 including interrupted/superseded captures and minimized fresh-photo requests.
 Run the real-device scenario suite on the release candidate and record manual
 voice/audio, interruption, caption and UX results separately. Repeat corrected
@@ -49,6 +49,24 @@ are unsupported. A hardware-camera permission or authentication prerequisite may
 be blocked, but must produce a clear, actionable status rather than a false Live
 indication.
 
+### Accepted first-release limits
+
+For 1.0.0.0, the maintainer accepted the core physical flow and requested
+publication after reviewing the outstanding checks. The full source-candidate
+device suite passed 20/20 twice across the final fixes. Clean-profile runtime
+checks remain blocked by workstation disk capacity; TalkBack/font-scale, native
+conversational interruption/calls and long-duration checks remain explicit
+follow-ups. They are not represented as passing.
+
+The public production certificate differs from the personal development key.
+Exact public-certificate installation requires a destructive one-time migration,
+which was not performed on the owner's working setup. Package metadata,
+non-debug/test boundaries, signature validity, matching signer and alignment are
+verified on the public APK pair; runtime evidence comes from the matching source
+candidate with development signing. Download and hash/signature verification of
+the release assets is still required before publication. This exception does not
+waive artifact integrity or allow quietly changing application behavior.
+
 ### Public repository and downloads
 
 - Configure the repository review/security settings in [GOVERNANCE.md](../GOVERNANCE.md), confirm the maintainer account, and add working code-owner rules.
@@ -57,5 +75,5 @@ indication.
 - Sign the production phone and glasses APKs using maintained release keys. Record certificate SHA-256 fingerprints, retain secure backups, and verify both APK signatures. Do not publish scenario or debug APKs as the official stable release.
 - Create a tag tied to the reviewed source commit. Attach `GlassBridge-<version>-phone.apk`, `GlassBridge-<version>-glasses.apk`, `SHA256SUMS`, and release notes to the corresponding GitHub Release. Users should not need to compile source to try it.
 - Include install/update instructions, permissions and accessibility explanations, exact compatibility results, snapshot-versus-video behavior, known limitations, and recovery/rollback steps. Updating should preserve setup when the signing identity permits it.
-- Download the assets from the draft release, verify their hashes/signatures and install that exact APK pair on the acceptance devices before publishing. Retain the previous working release and explain when downgrading requires reinstalling.
+- Download the assets from the draft release and verify their hashes/signatures before publishing. Install the exact pair on acceptance hardware when the signing identity permits a non-destructive update; document any accepted exception as above. Retain the previous working release and explain when downgrading requires reinstalling.
 - The public announcement follows acceptance and artifact verification. Do not configure automatic publishing from untrusted PRs or from a green build alone.

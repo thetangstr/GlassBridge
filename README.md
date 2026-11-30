@@ -54,11 +54,11 @@ For the optional fast SDK-only build:
 
 That produces the two debug APKs under `dist/` and creates an ignored local `debug.keystore` if necessary. It is intended for iteration on the connected development pair. Both build paths reuse the same ignored project-local development key. Keep that key if you need in-place updates on your own devices; do not publish it.
 
-See [building and signing](docs/BUILDING.md) for details. Release builds are unsigned until the maintainer supplies a private release-signing process; no signing key belongs in Git.
+See [building and signing](docs/BUILDING.md) for details. Gradle release builds are unsigned; the maintainer packages and signs them with `scripts/package-release.py` using private credentials. No signing key belongs in Git.
 
 ## Device setup
 
-1. Build and install the glasses APK on the glasses and the phone APK on the phone. Use `adb devices -l` to identify each device; never copy someone else's serial or IP address.
+1. Download and install the matched release APKs, or build them for development. Install the glasses APK on the glasses and the phone APK on the phone. Use `adb devices -l` to identify each device; never copy someone else's serial or IP address.
 2. Pair the glasses and phone in Android Bluetooth settings. Both the data connection and glasses microphone/speaker audio profiles must work.
 3. On the phone, open the bridge and grant the permissions it requests. Enable **GlassBridge helper** in Android accessibility settings. Leave other accessibility services enabled.
 4. Install and sign in to the official Gemini app; complete its first-run screens yourself.

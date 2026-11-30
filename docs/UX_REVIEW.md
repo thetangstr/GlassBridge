@@ -50,7 +50,7 @@ The root device-validation process owns installation and end-to-end testing. The
 
 ## Evidence limits
 
-The pre-change screenshot confirms the requested upper-right provider label and unobstructed center. Source review verifies the new hierarchy and control labels. No new phone screenshot, font-scale measurement, TalkBack walk-through, camera-policy retry, or worn-lens readability claim is made by this review alone. Those remain release gates, not assumed passes.
+The pre-change screenshot confirms the requested upper-right provider label and unobstructed center. Source review verifies the new hierarchy and control labels. No new phone screenshot, font-scale measurement, TalkBack walk-through, camera-policy retry, or worn-lens readability claim is made by this review alone. Those remain unverified checks, not assumed passes. The maintainer accepted them as documented first-release follow-ups; see RELEASING.md.
 
 
 ## Subsequent worn-device acceptance
