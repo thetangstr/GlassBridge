@@ -1,0 +1,54 @@
+# Local signing material and machine configuration
+.release-signing/
+*.keystore
+*.jks
+keystore.properties
+local.properties
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Personal handoffs, device dumps, screenshots, recordings and scratch work
+HANDOFF_MEMO.md
+work/
+outputs/
+*.log
+*.hprof
+*.heapdump
+*.png
+*.jpg
+*.jpeg
+*.mp4
+*.wav
+*.aiff
+*.pcm
+
+# Generated Android/Gradle/build products
+.gradle/
+.gradle-build/
+.kotlin/
+**/build/
+dist/
+*.apk
+*.apks
+*.aab
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Python test/tool outputs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# IDE and operating-system files
+.idea/
+*.iml
+.DS_Store
+.vscode/
+
+# Gradle wrapper binary is intentionally checked in after checksum verification
+!gradle/wrapper/gradle-wrapper.jar
