@@ -56,6 +56,8 @@ That produces the two debug APKs under `dist/` and creates an ignored local `deb
 
 See [building and signing](docs/BUILDING.md) for details. Gradle release builds are unsigned; the maintainer packages and signs them with `scripts/package-release.py` using private credentials. No signing key belongs in Git.
 
+On Apple Silicon, the [virtual-pair smoke test](docs/testing-strategy.md#virtual-pair-smoke-test) runs both apps on disposable Android 14 emulators and checks Bluetooth, camera transfer and reconnect without physical devices.
+
 ## Device setup
 
 1. Download and install the matched release APKs, or build them for development. Install the glasses APK on the glasses and the phone APK on the phone. Use `adb devices -l` to identify each device; never copy someone else's serial or IP address.
