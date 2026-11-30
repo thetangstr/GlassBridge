@@ -98,9 +98,13 @@ def main():
             aligned = temp / f'{label}-aligned.apk'
             target = temp / f'GlassBridge-{version}-{label}.apk'
             run(tools / 'zipalign', '-f', '4', source, aligned)
-            run(tools / 'apksigner', 'sign', '--ks', keystore, '--ks-key-alias', alias,
-                '--ks-pass', f'file:{store_pass}', '--key-pass', f'file:{key_pass}',
-                '--out', target, aligned)
+            sign_args = [tools / 'apksigner', 'sign', '--ks', keystore,
+                         '--ks-key-alias', alias, '--ks-pass', f'file:{store_pass}']
+            # apksigner consumes successive lines when both options share a file.
+            # Omit key-pass for a shared file so it first tries the store password.
+            if not key_pass.samefile(store_pass):
+                sign_args.extend(['--key-pass', f'file:{key_pass}'])
+            run(*sign_args, '--out', target, aligned)
             run(tools / 'zipalign', '-c', '4', target)
             certificates = run(tools / 'apksigner', 'verify', '--verbose', '--print-certs', target)
             sha = re.findall(r'^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)$', certificates, re.M)

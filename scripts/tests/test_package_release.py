@@ -52,6 +52,12 @@ class ReleasePackagingTests(unittest.TestCase):
         if args[0].endswith('zipalign') and '-f' in args:
             shutil.copyfile(args[-2], args[-1])
         if args[0].endswith('apksigner') and args[1] == 'sign':
+            # Model SDK PasswordRetriever: using one one-line file twice reaches EOF.
+            if '--key-pass' in args:
+                store = Path(args[args.index('--ks-pass') + 1].removeprefix('file:'))
+                key = Path(args[args.index('--key-pass') + 1].removeprefix('file:'))
+                if store.samefile(key) and len(store.read_text().splitlines()) < 2:
+                    raise RuntimeError('SDK shared password stream reached EOF')
             shutil.copyfile(args[-1], args[args.index('--out') + 1])
         if args[0].endswith('apksigner') and args[1] == 'verify':
             cert = 'b' if self.cert_mismatch and 'glasses.apk' in args[-1] else 'a'
@@ -76,8 +82,30 @@ class ReleasePackagingTests(unittest.TestCase):
         signs = [call for call in self.calls if len(call) > 1 and call[1] == 'sign']
         self.assertEqual(len(signs), 2)
         self.assertTrue(all('file:' + str(self.password) in call for call in signs))
+        self.assertTrue(all('--key-pass' not in call for call in signs))
         self.assertNotIn('PRIVATE_TEST_PASSWORD', repr(self.calls))
         self.assertEqual(sum('check_release_boundary.py' in ' '.join(call) for call in self.calls), 2)
+
+    def test_explicit_same_file_uses_store_password_fallback(self):
+        alias = self.root / 'same-password-link'
+        alias.symlink_to(self.password)
+        self.env['GLASSBRIDGE_KEY_PASS_FILE'] = str(alias)
+        self.package()
+        signs = [call for call in self.calls if len(call) > 1 and call[1] == 'sign']
+        self.assertEqual(len(signs), 2)
+        self.assertTrue(all('--key-pass' not in call for call in signs))
+
+    def test_distinct_key_password_file_is_explicit(self):
+        key_password = self.root / 'distinct-key-password'
+        key_password.write_text('PRIVATE_KEY_PASSWORD\n')
+        key_password.chmod(0o600)
+        self.env['GLASSBRIDGE_KEY_PASS_FILE'] = str(key_password)
+        self.package()
+        signs = [call for call in self.calls if len(call) > 1 and call[1] == 'sign']
+        self.assertEqual(len(signs), 2)
+        for call in signs:
+            self.assertEqual(call[call.index('--key-pass') + 1], 'file:' + str(key_password))
+        self.assertNotIn('PRIVATE_KEY_PASSWORD', repr(self.calls))
 
     def test_debuggable_rejected_before_signing(self):
         self.debug = True

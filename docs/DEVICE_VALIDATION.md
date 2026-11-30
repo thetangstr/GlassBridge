@@ -71,7 +71,7 @@ After adding the glasses permission-start guard and setting version 1.0.0.0 /
 Android versionCode 10, the complete device suite was run again: **20 PASS,
 0 FAIL, 0 BLOCKED**. This includes the final reconnect-caption UX change.
 Host protocol (25), current-session readiness (9), harness safety (5), and Wi-Fi /
-release-tool checks (15) also passed; ordinary release/debug/scenario builds and
+release-tool checks (17) also passed; ordinary release/debug/scenario builds and
 Android lint completed without errors.
 
 Tested development-signed APK SHA-256 values:
@@ -98,6 +98,19 @@ following limitations visible. They are follow-up coverage, not passing tests.
 - An expanded notification shade hid Gemini from the helper. A requested handoff now dismisses that overlay through Android accessibility without dismissing notifications or bypassing authentication. The explicit shade-recovery case passed.
 - A standalone probe passed 6/6 after the glasses call/audio profile was reconnected. The preceding disconnected-profile run failed the microphone case; an installed app or Live label was not counted as a connected glasses microphone.
 - The first broad run had 15 passes and five failures: three isolated decoder cases competed with the real background listener, and two visual-request cases timed out. A test-only group lease and decoder teardown grace prevent overlapping recognition sessions. The complete rerun above passed, including both formerly failing visual cases. Failed local reports were retained rather than rewritten.
+
+## Release-tool verification
+
+The actual SDK signer exposed a shared-password-file EOF case that mock-only
+checks had not caught. Packaging now uses apksigner's documented keystore-password
+fallback for a shared store/key password file, including file aliases; distinct
+password files remain explicit. The real production pair was then aligned,
+signed and verified successfully. Eight release-tool regression checks and nine
+Wi-Fi checks pass (17 combined).
+
+GitHub-hosted build and PR checks passed after selecting the supported
+`platform-tools` SDK package explicitly. The retired `tools` package failure is
+retained in run history, not counted as passing.
 
 ## Remaining validation and maintenance work
 

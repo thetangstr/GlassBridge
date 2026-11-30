@@ -83,7 +83,10 @@ python3 scripts/package-release.py
 
 Password files contain the password on their first line and must have owner-only
 permissions (`chmod 600`). `GLASSBRIDGE_KEY_PASS_FILE` is optional and defaults to
-the store password file. The tool supplies `apksigner` file references; password
+the store password file. When both paths identify the same file, the tool omits
+`--key-pass` so `apksigner` uses its documented store-password fallback; it does
+not attempt to read a second password line. Use a distinct owner-only file if the
+private key has a different password. The tool supplies password file references; password
 contents never appear in its command arguments or output. Never enable shell
 tracing around credential creation or place passwords in workflow inputs.
 
