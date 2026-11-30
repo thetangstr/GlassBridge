@@ -114,10 +114,29 @@ retained in run history, not counted as passing.
 
 ## Remaining validation and maintenance work
 
-- The full corrected suite passed again on the v1 source candidate. Exact public-certificate installation and clean-profile acceptance remain unrun; release signatures/metadata are verified separately. GitHub-hosted CI results are available on the release source commit.
+- The full corrected suite passed again on the v1 source candidate. Clean-profile acceptance of the public APK pair on physical hardware remains open. Release signatures and metadata were verified during packaging, and GitHub-hosted CI results are available on the release source commit.
 - Physical spoken minimized refresh, the fresh description, current captions and upper-right label readability are now wearer-confirmed on the normal build above. Repeat the relevant acceptance checks if release behavior or artifacts change.
 - Native Gemini spoken-response interruption/barge-in, controlled incoming-call recovery, long-running idle/battery/thermal behavior, and a credential-required lock-screen flow need separate human/device checks. The suite does not make calls or enter credentials.
-- Clean-profile first-install/denied-permission checks are NOT RUN. The Mac has about 3.02 GiB free; the official emulator and Android 34 ARM64 Google APIs image require about 5.38 GiB extracted, plus download staging and writable emulator data. No packages were downloaded or personal-device profiles changed.
+- At release, workstation disk capacity prevented installation of the Android 34 system image. The [clean-profile follow-up](#android-14-clean-profile-follow-up) records the emulator results obtained after publication.
 - Confirm prototype provenance/attribution, release signing custody, maintainer access, private reporting routes and repository protections before publication.
 
 Raw logs, camera scenes, speech fixtures, local addresses and account data are deliberately excluded from this public summary. See [test strategy](testing-strategy.md) and [release gate](RELEASING.md).
+
+## Android 14 clean-profile follow-up
+
+On November 30, the matching public `v1.0.0.0` APKs were checked against the release SHA-256 list and installed by ADB on a new Android 14/API 34 ARM64 Google APIs emulator (system image revision 14).
+
+| Phone setup case | Observed result |
+| --- | --- |
+| First denial and permanent denial | Android kept the app on its setup screen with actionable permission text. Refresh was disabled, the bridge service was absent, and the app did not crash. Repeated denial set Android's `USER_FIXED` flag for Nearby devices and microphone. |
+| Nearby devices restored while microphone remained denied | After granting Nearby devices in Settings and selecting Start bridge, Android reported a running `connectedDevice` foreground service. Refresh stayed disabled and the setup screen still showed the missing microphone grant. |
+| Microphone restored | Granting microphone access in Settings updated the setup screen. Refresh stayed disabled before a glasses session. |
+| Accessibility helper setup and recovery | The **GlassBridge helper** bound when enabled through Android Settings. Turning it off produced the helper setup state again. Re-enabling it rebound the service. |
+
+| Glasses setup case | Observed result |
+| --- | --- |
+| First denial and permanent denial | The HUD showed the Nearby devices recovery message. The trigger service stayed stopped. Repeated denial set Android's `USER_FIXED` flag for Nearby devices and Camera. |
+| Nearby devices restored while Camera remained denied | After granting Nearby devices in Settings and reopening the app, the HUD showed the Camera recovery message. |
+| Camera restored | After granting Camera in Settings and reopening the app, the trigger service ran and the HUD waited for a connection without signaling Live. The app did not crash. |
+
+This emulator covered permission and service startup through the app launcher and Android Settings. The firmware-specific temple gesture, worn camera behavior, Bluetooth audio, and signed-in Gemini still need a spare-hardware test with the public APK pair.
