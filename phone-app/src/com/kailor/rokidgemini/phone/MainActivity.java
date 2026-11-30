@@ -318,7 +318,7 @@ public final class MainActivity extends Activity implements GeminiBridgeService.
             color = MUTED;
         } else if (!helper) {
             statusView.setText("Enable the snapshot helper");
-            statusDetailView.setText("Enable Rokid Gemini Live Helper in Accessibility Settings so the photo handoff can finish.");
+            statusDetailView.setText("Enable GlassBridge helper in Accessibility Settings so the photo handoff can finish.");
             color = AMBER;
         } else if (!linked) {
             statusView.setText("Waiting for your glasses");
