@@ -1,0 +1,28 @@
+name: Device or flow failure
+description: Report a reproducible GlassBridge problem without personal data.
+body:
+  - type: textarea
+    id: environment
+    attributes:
+      label: Device and app versions
+      description: Glasses model/firmware, phone model/Android, GlassBridge version, and Google/Gemini versions. Do not include serials, account names, IP/MAC addresses, or private scenes.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Trigger and reproduction
+      description: Include whether Gemini was foreground, minimized, screen-off, interrupted, or reconnecting.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Evidence and checks
+      description: Redacted logs, synthetic-scene screenshots, scenario results, and what has not been verified.

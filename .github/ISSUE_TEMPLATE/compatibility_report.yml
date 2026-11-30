@@ -1,0 +1,22 @@
+name: Hardware compatibility report
+description: Report results for a particular glasses, phone and Gemini app combination.
+body:
+  - type: textarea
+    id: versions
+    attributes:
+      label: Hardware and versions
+      description: Glasses model/firmware, phone model/Android, GlassBridge version, and Google/Gemini versions. No serials, IP/MAC addresses or account details.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: What you actually tested
+      description: For setup, temple trigger, photo, audio, captions, minimized refresh and reconnect, give PASS, FAIL, BLOCKED or NOT TESTED. Installation alone does not prove compatibility.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Reproduction and redacted evidence
+      description: Include steps and limitations. Use synthetic scenes; remove private content from screenshots and logs.

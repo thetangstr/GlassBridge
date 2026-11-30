@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Included only by the scenario flavor. Never merge into production builds. -->
+    <permission android:name="com.kailor.rokidgemini.phone.permission.SCENARIO_TEST"
+        android:protectionLevel="signature" />
+    <application android:testOnly="true" android:debuggable="true">
+        <service android:name=".DeviceTestBridgeService" android:exported="true"
+            android:permission="com.kailor.rokidgemini.phone.permission.SCENARIO_TEST" />
+    </application>
+</manifest>

@@ -1,0 +1,4 @@
+/results/
+/local-fixtures/
+/android/assets/*.pcm
+/android/assets/*.generated.json

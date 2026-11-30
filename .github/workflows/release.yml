@@ -1,0 +1,75 @@
+name: Prepare unsigned release candidates
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-candidate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Source and harness safety checks
+        run: |
+          python3 scripts/check_source_tree.py
+          python3 tests/tools/check-test-safety.py
+          python3 -m unittest discover -s tests/tools -p 'test_*.py'
+          python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install pinned SDK packages
+        run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - name: Build and check ordinary production releases
+        run: >-
+          ./gradlew --no-daemon :shared:check
+          :phone-app:assembleProductionRelease :glasses-app:assembleRelease
+          :phone-app:lintProductionRelease :glasses-app:lintRelease
+      - name: Check and collect unsigned candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/check_release_boundary.py .gradle-build/phone-app/outputs/apk/production/release/phone-app-production-release-unsigned.apk
+          python3 scripts/check_release_boundary.py .gradle-build/glasses-app/outputs/apk/release/glasses-app-release-unsigned.apk
+          python3 - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+          import re
+          root = Path.cwd()
+          version = (root / 'VERSION').read_text().strip()
+          if not re.fullmatch(r'\d+\.\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9.-]+)?', version):
+              raise SystemExit('Invalid VERSION')
+          output = root / 'dist/unsigned-release'
+          output.mkdir(parents=True)
+          sources = {
+              'phone': '.gradle-build/phone-app/outputs/apk/production/release/phone-app-production-release-unsigned.apk',
+              'glasses': '.gradle-build/glasses-app/outputs/apk/release/glasses-app-release-unsigned.apk',
+          }
+          sums = []
+          for label, source in sources.items():
+              name = f'GlassBridge-{version}-{label}-unsigned.apk'
+              data = (root / source).read_bytes()
+              (output / name).write_bytes(data)
+              sums.append(f'{hashlib.sha256(data).hexdigest()}  {name}\n')
+          (output / 'SHA256SUMS').write_text(''.join(sums))
+          (output / 'BUILD_INFO.txt').write_text(
+              f'GlassBridge {version}\nSource commit: {os.environ["GITHUB_SHA"]}\n'
+              'UNSIGNED build candidates; not installable end-user releases.\n')
+          PY
+      - name: Upload unsigned candidates for maintainer review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unsigned-release-candidates
+          path: dist/unsigned-release/
+          retention-days: 14
+          if-no-files-found: error

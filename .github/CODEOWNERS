@@ -1,0 +1,6 @@
+# Verified owner of the public GlassBridge repository.
+* @thetangstr
+
+# Keep review routing and executable workflows under maintainer ownership.
+/.github/CODEOWNERS @thetangstr
+/.github/workflows/ @thetangstr

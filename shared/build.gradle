@@ -1,0 +1,26 @@
+plugins {
+    id 'java-library'
+}
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+sourceSets {
+    main.java.srcDirs = ['com']
+}
+sourceSets {
+    test.java.srcDirs = ['../tests/unit', '../tests/common']
+}
+tasks.register('protocolChecks', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kailor.rokidgemini.proto.ProtocolChecks'
+}
+tasks.named('check').configure { dependsOn tasks.named('protocolChecks') }
+
+tasks.register('readinessChecks', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kailor.rokidgemini.qa.ReadinessChecks'
+}
+tasks.named('check').configure { dependsOn tasks.named('readinessChecks') }

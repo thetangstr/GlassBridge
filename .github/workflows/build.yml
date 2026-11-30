@@ -1,0 +1,58 @@
+name: Build and host checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Review source-tree publication boundary
+        run: |
+          python3 scripts/check_source_tree.py
+          python3 tests/tools/check-test-safety.py
+          python3 -m unittest discover -s tests/tools -p 'test_*.py'
+          python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install pinned Android SDK packages
+        run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - name: Host protocol checks and production builds
+        run: >-
+          ./gradlew --no-daemon :shared:check
+          :phone-app:assembleProductionDebug :glasses-app:assembleDebug
+          :phone-app:assembleProductionRelease :glasses-app:assembleRelease
+          :adb-helper:assembleDebug
+          :phone-app:lintProductionDebug :glasses-app:lintDebug
+      - name: Compile isolated device-test variants
+        run: ./gradlew --no-daemon :phone-app:assembleScenarioDebug :scenario-tests:assembleDebug
+      - name: Verify production APK excludes scenario bridge
+        run: python3 scripts/check_release_boundary.py .gradle-build/phone-app/outputs/apk/production/release/phone-app-production-release-unsigned.apk
+      - name: Verify scenario APK includes only its explicit test bridge
+        run: python3 scripts/check_release_boundary.py --expect scenario .gradle-build/phone-app/outputs/apk/scenario/debug/phone-app-scenario-debug.apk
+      - name: Syntax checks
+        run: |
+          bash -n build.sh tests/build-tests.sh scripts/wifi-adb.sh
+          sh -n scripts/device/wifi-adb-keepalive.sh
+          python3 -m compileall -q scripts tests
+      - name: Build reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: build-reports
+          path: |
+            .gradle-build/**/reports/
+          if-no-files-found: ignore
