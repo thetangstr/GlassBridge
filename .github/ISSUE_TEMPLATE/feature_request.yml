@@ -1,0 +1,22 @@
+name: Improvement proposal
+description: Propose a focused improvement or discuss broader assistant support.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem
+      description: Describe the situation and what you are trying to accomplish through the glasses.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Explain the experience, alternatives and any relevant device requirements. Discuss large changes before implementing them.
+    validations:
+      required: true
+  - type: textarea
+    id: contribution
+    attributes:
+      label: How you can help
+      description: Code, docs, testing or hardware compatibility reports are all welcome. Do not include personal device identifiers.
