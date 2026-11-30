@@ -1,0 +1,15 @@
+// The SDK-only build needs a manifest package; AGP uses namespace/applicationId.
+// Generate AGP's input rather than maintaining two divergent production manifests.
+def generatedManifest = layout.buildDirectory.file('generated/source-manifest/AndroidManifest.xml')
+def manifestSource = layout.projectDirectory.file('AndroidManifest.xml')
+def prepareSourceManifest = tasks.register('prepareSourceManifest') {
+    inputs.file(manifestSource)
+    outputs.file(generatedManifest)
+    doLast {
+        def target = generatedManifest.get().asFile
+        target.parentFile.mkdirs()
+        target.text = manifestSource.asFile.getText('UTF-8').replaceFirst(/\s+package="[^"]+"/, '')
+    }
+}
+android.sourceSets.main.manifest.srcFile(generatedManifest)
+tasks.named('preBuild').configure { dependsOn(prepareSourceManifest) }

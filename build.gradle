@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+}
+
+// Keep Gradle outputs separate from the optional fast SDK-only build.
+layout.buildDirectory = layout.projectDirectory.dir('.gradle-build/root')
+subprojects {
+    layout.buildDirectory = rootProject.layout.projectDirectory.dir(".gradle-build/${project.name}")
+}
+
+// One ignored local development key keeps Gradle and the SDK-only builder compatible.
+// Release variants remain unsigned and never use this key.
+def localDebugKey = layout.projectDirectory.file('debug.keystore')
+tasks.register('createLocalDebugKeystore') {
+    outputs.file(localDebugKey)
+    onlyIf { !localDebugKey.asFile.exists() }
+    doLast {
+        exec {
+            commandLine "${System.getProperty('java.home')}/bin/keytool",
+                    '-genkeypair', '-keystore', localDebugKey.asFile.absolutePath,
+                    '-storepass', 'android', '-alias', 'androiddebugkey',
+                    '-keypass', 'android', '-keyalg', 'RSA', '-keysize', '2048',
+                    '-validity', '10000', '-dname', 'CN=Android Debug,O=Android,C=US'
+        }
+    }
+}
+subprojects {
+    plugins.withId('com.android.application') {
+        android.signingConfigs.debug {
+            storeFile rootProject.file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+        tasks.matching { it.name.startsWith('validateSigning') && it.name.endsWith('Debug') }
+                .configureEach { dependsOn rootProject.tasks.named('createLocalDebugKeystore') }
+    }
+}
