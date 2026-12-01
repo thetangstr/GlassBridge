@@ -85,6 +85,10 @@ An already-trusted phone may dismiss its lock screen through Android's normal Ex
 
 ## If the launcher works but the temple gesture does not
 
+On Rokid firmware `1.27.009`, folding the glasses while the GlassBridge HUD is open can force-stop the app. Open GlassBridge from the glasses launcher to recover. The physical temple gesture depends on the app's running listener.
+
+GlassBridge closes its HUD and ends the session when it receives the Rokid wear sensor's take-off event. Take the glasses off with the arms open and allow the display to return to the launcher before folding. An immediate fold or power loss can occur before the app receives that event.
+
 The complete fresh-install and denied-permission combinations have **not** been validated. In particular, background-launch behavior can depend on glasses firmware and an existing permission grant.
 
 If opening GlassBridge from the glasses launcher works but the temple gesture does not bring its HUD forward, inspect **Display over other apps** in the glasses' Android app settings and the firmware's background-launch policy. Enable that permission only for GlassBridge if you accept it. This guide does not apply a blanket app-op grant.
