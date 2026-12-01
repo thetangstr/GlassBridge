@@ -85,7 +85,13 @@ An already-trusted phone may dismiss its lock screen through Android's normal Ex
 
 ## If the launcher works but the temple gesture does not
 
-On Rokid firmware `1.27.009`, folding the glasses while the GlassBridge HUD is open can force-stop the app. Open GlassBridge from the glasses launcher to recover. The physical temple gesture depends on the app's running listener.
+The physical temple gesture depends on the app's running listener. Rokid firmware (`1.27.009` and `1.29.013`) blocks Android's boot broadcast to third-party apps, and folding the glasses while the GlassBridge HUD is open can force-stop the app. To have Android restart the listener after a reboot, power loss or force-stop, enable GlassBridge's notification listener once after installing the glasses app:
+
+```sh
+adb -s GLASSES_SERIAL shell cmd notification allow_listener com.kailor.rokidgemini.glasses/com.kailor.rokidgemini.glasses.BootStartListener
+```
+
+The listener reads no notifications; Android binding it is only how GlassBridge gets started. Without it, open GlassBridge from the glasses launcher once after each reboot.
 
 GlassBridge closes its HUD and ends the session when it receives the Rokid wear sensor's take-off event. Take the glasses off with the arms open and allow the display to return to the launcher before folding. An immediate fold or power loss can occur before the app receives that event.
 
