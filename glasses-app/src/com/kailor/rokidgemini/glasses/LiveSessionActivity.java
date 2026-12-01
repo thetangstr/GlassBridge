@@ -1,12 +1,17 @@
 package com.kailor.rokidgemini.glasses;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -43,6 +48,9 @@ public final class LiveSessionActivity extends Activity {
     private static final int BLACK = 0xFF000000;         // Transparent on waveguide
     private static final int REQ_PERMS = 101;
     private static final long CAPTION_FADE_MS = 7000L;
+    private static final String ACTION_WEAR_CHANGED = "com.rokid.sprite.ACTION_TAKE_STATUS_CHANGED";
+    private static final String WEAR_STATE_EXTRA = "glasses_take_state";
+    private static final String WEAR_EVENT_SENDER_PERMISSION = "android.permission.DEVICE_POWER";
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private TextView captionView;
@@ -52,6 +60,19 @@ public final class LiveSessionActivity extends Activity {
         if (captionView != null) {
             captionView.setText("");
             captionView.setVisibility(View.INVISIBLE);
+        }
+    };
+
+    private final BroadcastReceiver wearReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (!ACTION_WEAR_CHANGED.equals(intent.getAction())
+                    || !"0".equals(intent.getStringExtra(WEAR_STATE_EXTRA)) || isFinishing()) return;
+            Log.i(TAG, "Glasses removed; closing the HUD and ending its session");
+            stopSession();
+            // The Rokid assistant force-stops the foreground third-party task on fold.
+            // Remove our task on take-off while the temple listener can still stay running.
+            finishAndRemoveTask();
         }
     };
 
@@ -85,8 +106,21 @@ public final class LiveSessionActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         buildSubtleHud();
+        registerWearReceiver();
         requestMissingPermissionsIfNeeded();
         startSession();
+    }
+
+    // API 31–32 use the legacy overload. Both registrations require a privileged sender.
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private void registerWearReceiver() {
+        IntentFilter wearFilter = new IntentFilter(ACTION_WEAR_CHANGED);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(wearReceiver, wearFilter, WEAR_EVENT_SENDER_PERMISSION, null,
+                    Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(wearReceiver, wearFilter, WEAR_EVENT_SENDER_PERMISSION, null);
+        }
     }
 
     @Override
@@ -498,6 +532,7 @@ public final class LiveSessionActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        unregisterReceiver(wearReceiver);
         mainHandler.removeCallbacks(fadeCaptionTask);
         stopSession();
         super.onDestroy();
