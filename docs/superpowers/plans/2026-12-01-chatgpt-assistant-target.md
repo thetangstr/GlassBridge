@@ -10,6 +10,31 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-01-chatgpt-assistant-target-design.md`
 
+## Revision 2026-12-01: Muse first (overrides names below)
+
+The maintainer redirected to Meta Muse (see the spec's "Revision" section). Task 1 is done. The tasks below run with these substitutions.
+
+**Names that change:**
+
+| Plan says | Build instead |
+|---|---|
+| `CHATGPT`, `"ChatGPT"`, `com.openai.chatgpt` | `MUSE`, label `"Muse"`, `com.facebook.aura` |
+| `ChatGptFlow` (+ checks) | `AssistantCallFlow` (+ `AssistantCallFlowChecks`) |
+| `ChatGptVoiceNotificationListener` | `AssistantCallNotificationListener` |
+| `ChatGptVoiceDriver` | `MuseCallDriver` |
+| voice notification `voice_mode_ongoing` / `ChatGPT Voice` | `aura_voice_call_v2` (any title) |
+| `Start a voice conversation` | `Start voice call` |
+| share target `com.openai.chatgpt/.MainActivity` | `com.facebook.aura/.share.AuraShareIntentHandlerActivity` |
+
+`AssistantCallFlow` states are `OPENING`, `STARTING_CALL`, `CALL_RUNNING`, `ATTACHING`, `SENT`, `LIVE`, `ENDED`, `FAILED`. Its actions are `TAP_START_CALL`, `ATTACH_AND_SEND_PHOTO`, `SIGNAL_READY`, `REPORT_ERROR`, `HANG_UP` and `NONE`. Its parameter `voiceNotificationPresent` is renamed `callNotificationPresent`.
+
+**What else changes:**
+
+- **AssistantTarget:** `com.facebook.aura` maps to `MUSE`. `com.openai.chatgpt` maps to `UNSUPPORTED` until the ChatGPT follow-up. The unsupported message becomes `Set Gemini or Muse as the phone's default assistant`. In Task 2's checks, replace the ChatGPT case with Muse (`com.facebook.aura/.assist.HatchVoiceInteractionService` → MUSE) and add `com.openai.chatgpt/...` → UNSUPPORTED.
+- **Photo attach** (first and refresh) is the share intent during the live call, then a tap on send. Both are proven on device. No text line is needed: in the test, Muse answered the spoken question about the newest photo. Ruling: drop "Here's what I'm looking at now" for Muse unless the device test shows stale answers.
+- **First-run sheets:** before tapping `Start voice call`, the driver dismisses any sheet with desc `Dismiss` or `Close sheet`, and taps "Talk to Muse" if the voice intro appears.
+- **Device setup:** the Pixel 4's glasses audio connects via Settings → Bluetooth → Glasses_0422 → Connect (check the button text first, because it turns into Disconnect). For tests the Pixel 9's Bluetooth is off.
+
 ## Global Constraints
 
 - ChatGPT package: `com.openai.chatgpt`. Gemini packages: `com.google.android.googlequicksearchbox`, `com.google.android.apps.bard`.

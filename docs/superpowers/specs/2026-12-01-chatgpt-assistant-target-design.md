@@ -1,6 +1,20 @@
 # ChatGPT as a second GlassBridge assistant
 
-Date: 2026-12-01 · Status: draft for maintainer review
+Date: 2026-12-01 · Status: approved; **revised 2026-12-01: Muse first (below), ChatGPT later**
+
+## Revision: Muse first (maintainer direction, 2026-12-01)
+
+The maintainer redirected the work to **Meta Muse** (`com.facebook.aura`). The selection design is unchanged: GlassBridge follows the phone's default assistant. Muse is the first new target, and ChatGPT is deferred. ChatGPT silently drops photos shared while its voice is running (verified), so it can't meet goal 2 ("look at this") without the photo picker.
+
+Verified on the Pixel 4 XL with Muse 17.0.0.20.160:
+- **Full chain, proven with the real glasses.** Temple gesture → glasses photo → GlassBridge (spike `spike/muse-full-chain`) → `ACTION_SEND` to `com.facebook.aura/.share.AuraShareIntentHandlerActivity` during a live Muse call → the photo lands in the call's composer and uploads in about 0.3 s → send → Muse describes the scene by voice **in the glasses**. Starting the call and tapping send were manual. Automating them is this build.
+- **Default assistant.** `com.facebook.aura/.assist.HatchVoiceInteractionService`, read from `Settings.Secure "assistant"`.
+- **Audio.** Muse routes its call to the glasses' Bluetooth call link (SCO) itself. GlassBridge does no routing.
+- **Lock-safe status and hang-up.** The call notification uses channel `aura_voice_call_v2`, titled with the agent's name (for example "Jackie"), with actions `Mute` and `Hang Up` (service `PendingIntent`s). The call continues while the phone is locked.
+- **UI content-descriptions.** `Start voice call`, `Add attachment`, `Message`, `Voice input`. First-run sheets: `Dismiss`, `Close sheet`, and the voice intro button "Talk to Muse". The send button after attaching a photo is the blue arrow at the right of the composer. The builder records its selector.
+- **Setup Muse needs once:** sign-in, an age check (done by the user) and microphone permission.
+
+Everything below that says "ChatGPT" now applies to Muse, with Muse's names and the routes above. Fresh photos mid-conversation use the same share route as the first photo; no picker or MediaStore is needed. The ChatGPT target is a follow-up that reuses the same plumbing.
 
 ## Intent
 
